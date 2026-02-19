@@ -11,29 +11,24 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap"
         rel="stylesheet" />
     <style>
-        /* ─── DESIGN TOKENS ────────────────────────────────────────────── */
+        /* ─── DESIGN TOKENS ──────────────────────────────────────── */
         :root {
             --bg: #050505;
             --surface: #0a0a0a;
             --surface2: #111111;
             --border: #262626;
-            /* Neutral dark gray */
             --accent: #6366f1;
-            /* Indigo/Purple (Cold) */
             --accent-dim: rgba(99, 102, 241, 0.15);
             --text: #e5e5e5;
             --text-dim: #737373;
             --danger: #ef4444;
             --success: #10b981;
-            /* Still needed for status but muted */
             --warn: #f59e0b;
             --radius: 4px;
-            /* Sharp, technical look */
             --mono: 'Inter', sans-serif;
-            /* Clean sans */
         }
 
-        /* ─── RESET & BASE ─────────────────────────────────────────────── */
+        /* ─── RESET & BASE ───────────────────────────────────────── */
         *,
         *::before,
         *::after {
@@ -42,7 +37,14 @@
             padding: 0;
         }
 
+        /*
+         * VERROU ANTI-SCROLL HORIZONTAL
+         * overflow-x doit être sur HTML *et* BODY.
+         * Sur body seul, certains navigateurs mobiles ignorent la règle.
+         */
         html {
+            overflow-x: hidden;
+            max-width: 100%;
             scroll-behavior: smooth;
         }
 
@@ -54,234 +56,185 @@
             font-size: 14px;
             line-height: 1.5;
             overflow-x: hidden;
+            width: 100%;
         }
 
-        /* ─── HEADER (RIBBON) ──────────────────────────────────────────── */
+        /* ─── HEADER ─────────────────────────────────────────────── */
+        /*
+         * MOBILE-FIRST : Logo + métriques sur une seule ligne compacte.
+         * Sur desktop (≥700px) on revient à la barre pleine hauteur.
+         * PAS de overflow-x: auto sur le header — ça crée un contexte
+         * de scroll séparé qui glisse sous le doigt.
+         */
         header {
             position: sticky;
             top: 0;
             z-index: 100;
-            background: rgba(5, 5, 5, 0.95);
+            background: rgba(5, 5, 5, 0.97);
             backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border);
-            min-height: 48px;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            padding: 0 16px;
-            gap: 12px;
-            overflow-x: auto;
-            /* Permet scroll horizontal si besoin */
+            padding: 8px 14px;
+            gap: 6px;
+            width: 100%;
+        }
+
+        @media (min-width: 700px) {
+            header {
+                flex-wrap: nowrap;
+                padding: 0 24px;
+                min-height: 48px;
+            }
         }
 
         .logo {
             font-family: 'Syne', sans-serif;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             font-weight: 800;
             letter-spacing: -0.01em;
             color: var(--text);
             text-transform: uppercase;
+            flex-shrink: 0;
         }
 
         .metrics-ribbon {
             display: flex;
-            gap: 16px;
-            font-size: 0.75rem;
+            gap: 10px;
+            font-size: 0.72rem;
             font-feature-settings: "tnum";
             font-variant-numeric: tabular-nums;
             color: var(--text-dim);
-            flex-shrink: 0;
-            /* Empêche le ribbon de se comprimer */
+            /* Pas de flex-shrink:0 ici — on laisse le ribbon se compresser
+               plutôt que de déborder hors du header */
+            min-width: 0;
+            overflow: hidden;
         }
 
         .metric-item {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 4px;
+            flex-shrink: 0;
         }
 
+        /* Labels masqués sur mobile, visibles à partir de 700px */
         .metric-label {
+            display: none;
             text-transform: uppercase;
             font-weight: 600;
-            font-size: 0.65rem;
+            font-size: 0.6rem;
             letter-spacing: 0.05em;
+        }
+
+        @media (min-width: 700px) {
+            .metric-label {
+                display: inline;
+            }
         }
 
         .metric-value {
             color: var(--text);
             font-weight: 700;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.02em;
         }
 
         .metric-value.highlight {
             color: var(--accent);
         }
 
+        /* Date masquée sur mobile */
         .header-date {
-            font-size: 0.75rem;
+            display: none;
+            font-size: 0.7rem;
             color: var(--text-dim);
-            font-variant-numeric: tabular-nums;
         }
 
-        /* ─── LAYOUT GRID (2 COLS) ─────────────────────────────────────── */
+        @media (min-width: 700px) {
+            .header-date {
+                display: block;
+            }
+        }
+
+        /* ─── LAYOUT PRINCIPAL ───────────────────────────────────── */
+        /*
+         * MOBILE-FIRST : 1 colonne → 2 colonnes sur desktop.
+         * Sens de lecture mobile : Priorité → Projets → Décisions → Semaine.
+         */
         main {
+            width: 100%;
             max-width: 1100px;
             margin: 0 auto;
-            padding: 24px 16px 80px;
-            /* Bas généreux pour la zone de pouce */
+            padding: 12px 12px 100px;
             display: grid;
-            grid-template-columns: 1.6fr 1fr;
-            gap: 16px;
+            grid-template-columns: 1fr;
+            gap: 12px;
         }
 
-        /* ─── RESPONSIVE MOBILE ─────────────────────────────────────────── */
-        @media (max-width: 700px) {
+        @media (min-width: 700px) {
             main {
-                grid-template-columns: 1fr;
-                padding: 12px 12px 100px;
-                gap: 12px;
-            }
-
-            /* Header compact */
-            header {
-                padding: 0 12px;
-            }
-
-            .header-date {
-                display: none;
-                /* Masqué sur mobile, économise de l'espace */
-            }
-
-            .metric-label {
-                display: none;
-                /* Affiche seulement la valeur */
-            }
-
-            .metrics-ribbon {
-                gap: 12px;
-            }
-
-            /* Modules */
-            .module {
-                padding: 14px;
-            }
-
-            /* Priority Hero réduit */
-            .priority-locked {
-                font-size: 1rem;
-                padding: 12px;
-                flex-direction: column;
-                gap: 10px;
-            }
-
-            .edit-btn {
-                align-self: flex-start;
-                padding: 8px 14px;
-                /* Zone de tap */
-                font-size: 0.75rem;
-            }
-
-            /* Boutons touch-friendly */
-            .btn-primary {
-                width: 100%;
-                padding: 12px 16px;
-                text-align: center;
-                align-self: stretch;
-            }
-
-            .status-badge {
-                padding: 6px 8px;
-                font-size: 0.6rem;
-            }
-
-            .add-row {
-                flex-wrap: wrap;
-            }
-
-            .input-sm {
-                min-width: 0;
-                font-size: 16px;
-                /* Empêche le zoom auto iOS */
-            }
-
-            textarea.input {
-                font-size: 16px;
-                /* Empêche le zoom auto iOS */
-            }
-
-            /* Décisions : empile text + deadline */
-            .decision-item {
-                flex-wrap: wrap;
-                gap: 6px;
-            }
-
-            /* Grille hebdo : hauteur réduite, police petite */
-            .week-grid {
-                grid-template-columns: repeat(7, 1fr);
-            }
-
-            .day-header {
-                font-size: 0.55rem;
-                padding: 6px 2px;
-            }
-
-            .day-slot {
-                height: 40px;
-                font-size: 0.8rem;
-            }
-
-            /* Quota bar compacte */
-            .quota-container {
-                padding: 6px 10px;
-            }
-
-            /* Toast repositionné pour le pouce */
-            #toast {
-                bottom: 80px;
-                right: 12px;
-                left: 12px;
-                right: 12px;
-                text-align: center;
+                grid-template-columns: 1.6fr 1fr;
+                padding: 24px 24px 60px;
+                gap: 16px;
             }
         }
 
-        /* ─── MODULE BASE (TERMINAL STYLE) ─────────────────────────────── */
+        /* ─── MODULE BASE ────────────────────────────────────────── */
         .module {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 20px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            height: 100%;
+            width: 100%;
             position: relative;
+            min-width: 0;
+            /* Empêche le flex-blowout */
+            overflow: hidden;
+            /* Contient les éventuels débordements internes */
+        }
+
+        @media (min-width: 700px) {
+            .module {
+                padding: 20px;
+                height: 100%;
+            }
         }
 
         .module-header {
             display: flex;
             justify-content: space-between;
             align-items: baseline;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             border-bottom: 1px solid var(--border);
-            padding-bottom: 12px;
+            padding-bottom: 10px;
+            gap: 8px;
+            min-width: 0;
         }
 
         .module-title {
-            font-family: 'Inter', sans-serif;
-            /* Technical look */
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.08em;
             color: var(--text-dim);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .module-meta {
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             color: var(--text-dim);
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
-        /* ─── FRICTION STATE (BLUR) ────────────────────────────────────── */
+        /* ─── FRICTION STATE (BLUR) ──────────────────────────────── */
         body.no-priority .module:not(#mod-priority) {
             opacity: 0.35;
             filter: blur(1.5px);
@@ -289,7 +242,6 @@
             user-select: none;
         }
 
-        /* Lock icon overlay for blurred modules */
         body.no-priority .module:not(#mod-priority)::after {
             content: "🔒 PRIORITÉ REQUISE";
             position: absolute;
@@ -298,61 +250,86 @@
             transform: translate(-50%, -50%);
             font-family: 'Syne', sans-serif;
             font-weight: 800;
-            font-size: 0.9rem;
+            font-size: 0.75rem;
             color: var(--text);
             background: var(--bg);
             border: 1px solid var(--border);
-            padding: 8px 16px;
+            padding: 6px 12px;
             z-index: 10;
+            /* FIXE : white-space:nowrap + max-width pour éviter le débordement */
             white-space: nowrap;
+            max-width: calc(100% - 24px);
+            overflow: hidden;
+            text-overflow: ellipsis;
             filter: none !important;
-            /* Prevent text blur */
         }
 
-        /* ─── MODULE 1: PRIORITÉ (FULL WIDTH) ──────────────────────────── */
+        /* ─── MODULE 1: PRIORITÉ ─────────────────────────────────── */
         #mod-priority {
             grid-column: 1 / -1;
             border-color: var(--accent);
-            /* Special highlight */
         }
 
-        /* Locked View */
         .priority-locked {
-            font-size: 1.3rem;
+            font-size: 1rem;
             font-weight: 600;
             color: var(--text);
-            line-height: 1.4;
+            line-height: 1.45;
+            /* Mobile : empilé verticalement */
             display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 16px;
-            padding: 16px;
-            /* Added internal padding */
+            flex-direction: column;
+            gap: 12px;
+            padding: 14px;
             border: 2px solid var(--accent);
-            /* Hero mode link */
             background: rgba(99, 102, 241, 0.03);
             border-radius: var(--radius);
+            width: 100%;
+        }
+
+        @media (min-width: 700px) {
+            .priority-locked {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: flex-start;
+                font-size: 1.2rem;
+                padding: 16px;
+            }
         }
 
         .priority-text {
             flex: 1;
+            min-width: 0;
+            word-break: break-word;
         }
 
         .edit-btn {
+            appearance: none;
             background: transparent;
             border: 1px solid var(--border);
             color: var(--text-dim);
-            padding: 4px 10px;
-            font-size: 0.7rem;
+            /* Min 44px pour tactile confortable */
+            min-height: 44px;
+            padding: 0 14px;
+            font-size: 0.72rem;
+            font-family: var(--mono);
             font-weight: 600;
             text-transform: uppercase;
             cursor: pointer;
-            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            align-self: flex-start;
+            white-space: nowrap;
+            transition: border-color 0.2s, color 0.2s;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        .edit-btn:hover {
-            border-color: var(--danger);
-            color: var(--danger);
+        /* Hover uniquement sur devices avec pointeur précis (pas tactile) */
+        @media (hover: hover) and (pointer: fine) {
+            .edit-btn:hover {
+                border-color: var(--danger);
+                color: var(--danger);
+            }
         }
 
         /* Edit View */
@@ -367,11 +344,13 @@
             border: 1px solid var(--border);
             color: var(--text);
             font-family: var(--mono);
-            font-size: 1rem;
+            /* 16px : empêche le zoom automatique sur iOS */
+            font-size: 16px;
             padding: 12px;
             resize: vertical;
             min-height: 80px;
             outline: none;
+            width: 100%;
         }
 
         textarea.input:focus {
@@ -379,43 +358,65 @@
         }
 
         .btn-primary {
+            appearance: none;
             background: var(--accent);
             color: #fff;
             border: none;
-            padding: 8px 16px;
+            /* Mobile : pleine largeur pour faciliter le tap */
+            width: 100%;
+            min-height: 44px;
+            padding: 0 20px;
+            font-family: var(--mono);
             font-size: 0.8rem;
-            font-weight: 600;
+            font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.05em;
             cursor: pointer;
-            align-self: flex-start;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        .btn-primary:hover {
-            opacity: 0.9;
+        @media (min-width: 700px) {
+            .btn-primary {
+                width: auto;
+                align-self: flex-start;
+            }
         }
 
-        /* Friction Panel */
+        @media (hover: hover) and (pointer: fine) {
+            .btn-primary:hover {
+                opacity: 0.88;
+            }
+        }
+
+        /* Friction Panel (confirmation déverrouillage) */
         #edit-confirm-panel {
             display: none;
             margin-top: 12px;
             padding: 12px;
             background: #1a0505;
-            /* Very subtle red tint */
             border: 1px solid #3d0f0f;
+            width: 100%;
         }
 
         #edit-confirm-input {
+            appearance: none;
             background: var(--bg);
             border: 1px solid var(--border);
             color: var(--text);
-            padding: 6px 10px;
-            font-size: 0.85rem;
+            font-size: 16px;
+            /* iOS anti-zoom */
             font-family: var(--mono);
-            width: 140px;
+            padding: 10px 12px;
+            min-height: 44px;
+            /* Plus de width:140px fixe — s'adapte au conteneur */
+            width: 100%;
+            max-width: 200px;
         }
 
-        /* ─── MODULE 2: PROJETS ────────────────────────────────────────── */
+        /* ─── MODULE 2: PROJETS ──────────────────────────────────── */
         #mod-projects {
             grid-column: 1 / 2;
         }
@@ -428,40 +429,54 @@
 
         .project-row {
             display: flex;
+            flex-wrap: wrap;
+            /* wrap sur mobile si les badges débordent */
             align-items: center;
-            justify-content: space-between;
+            gap: 6px;
             padding: 10px 12px;
             background: var(--surface2);
             border: 1px solid var(--border);
+            min-width: 0;
         }
 
         .project-name {
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             flex: 1;
-            margin-right: 12px;
+            min-width: 80px;
+            word-break: break-word;
         }
 
         .project-actions {
             display: flex;
-            gap: 6px;
+            gap: 4px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
         }
 
         .status-badge {
-            font-size: 0.65rem;
+            appearance: none;
+            font-size: 0.6rem;
+            font-family: var(--mono);
             font-weight: 700;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
-            padding: 4px 8px;
+            padding: 0 7px;
+            min-height: 32px;
             background: transparent;
             border: 1px solid var(--border);
             color: var(--text-dim);
             cursor: pointer;
-            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            transition: border-color 0.15s, color 0.15s;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        .status-badge:hover:not(:disabled) {
-            border-color: var(--text);
-            color: var(--text);
+        @media (hover: hover) and (pointer: fine) {
+            .status-badge:hover:not(:disabled) {
+                border-color: var(--text);
+                color: var(--text);
+            }
         }
 
         .status-badge.active-aligned {
@@ -486,35 +501,43 @@
         }
 
         .del-icon {
+            appearance: none;
             background: none;
             border: none;
             color: var(--text-dim);
             cursor: pointer;
-            padding: 4px;
+            min-height: 32px;
+            min-width: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        .del-icon:hover {
-            color: var(--danger);
+        @media (hover: hover) and (pointer: fine) {
+            .del-icon:hover {
+                color: var(--danger);
+            }
         }
 
-        /* New Quota Bar */
         .quota-container {
             margin-bottom: 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 0.75rem;
+            font-size: 0.73rem;
             color: var(--text-dim);
             border: 1px solid rgba(124, 106, 240, 0.35);
-            /* Tension visuelle */
             padding: 8px 12px;
             border-radius: 4px;
+            gap: 8px;
+            min-width: 0;
         }
 
         .quota-container.full {
             border-color: var(--danger);
             background: rgba(239, 68, 68, 0.05);
-            /* Pression rouge */
         }
 
         .quota-visual {
@@ -522,6 +545,7 @@
             font-size: 0.9rem;
             letter-spacing: 2px;
             color: var(--border);
+            flex-shrink: 0;
         }
 
         .quota-visual span.filled {
@@ -532,20 +556,25 @@
             color: var(--danger);
         }
 
-        /* Input row styling */
         .add-row {
             display: flex;
+            flex-wrap: wrap;
             gap: 8px;
             margin-top: 12px;
         }
 
         .input-sm {
+            appearance: none;
             background: var(--bg);
             border: 1px solid var(--border);
             color: var(--text);
-            padding: 8px 12px;
-            font-size: 0.85rem;
+            font-family: var(--mono);
+            font-size: 16px;
+            /* iOS anti-zoom */
+            padding: 0 12px;
+            min-height: 44px;
             flex: 1;
+            min-width: 100px;
             outline: none;
         }
 
@@ -553,7 +582,14 @@
             border-color: var(--text-dim);
         }
 
-        /* ─── MODULE 3: DÉCISIONS ──────────────────────────────────────── */
+        /* Champ date : override width inline si besoin */
+        input[type="date"].input-sm {
+            flex: 0 0 auto;
+            width: 140px;
+            min-width: 0;
+        }
+
+        /* ─── MODULE 3: DÉCISIONS ────────────────────────────────── */
         #mod-decisions {
             grid-column: 2 / 3;
         }
@@ -569,9 +605,10 @@
             background: var(--surface2);
             border: 1px solid var(--border);
             display: flex;
-            gap: 10px;
-            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
             align-items: center;
+            min-width: 0;
         }
 
         .decision-content {
@@ -579,16 +616,20 @@
             flex-direction: column;
             gap: 2px;
             flex: 1;
+            min-width: 80px;
         }
 
         .decision-text {
             font-size: 0.85rem;
+            word-break: break-word;
         }
 
         .decision-deadline {
-            font-size: 0.7rem;
-            font-weight: 600;
+            font-size: 0.68rem;
+            font-weight: 700;
             text-transform: uppercase;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .dl-ok {
@@ -603,61 +644,94 @@
             color: var(--danger);
         }
 
-        /* ─── MODULE 4: SEMAINE (GRID) ─────────────────────────────────── */
+        /* ─── MODULE 4: SEMAINE ──────────────────────────────────── */
         #mod-week {
             grid-column: 1 / -1;
         }
 
+        /*
+         * GRILLE HEBDO ANTI-OVERFLOW
+         * minmax(0, 1fr) est obligatoire : avec juste 1fr, chaque colonne
+         * peut croître mais refuse de rétrécir en dessous de son contenu.
+         * minmax(0, …) supprime cette contrainte minimale.
+         */
         .week-grid {
             display: grid;
-            grid-template-columns: repeat(7, 1fr);
+            grid-template-columns: repeat(7, minmax(0, 1fr));
             gap: 1px;
-            /* border look */
             background: var(--border);
-            /* Grid lines color */
             border: 1px solid var(--border);
+            width: 100%;
+            overflow: hidden;
+            /* Sécurité supplémentaire */
         }
 
         .day-col {
             background: var(--surface);
             display: flex;
             flex-direction: column;
+            min-width: 0;
+            /* CRITIQUE : sans ça, la colonne refuse de rétrécir */
         }
 
         .day-header {
-            padding: 8px;
+            padding: 5px 1px;
             text-align: center;
-            font-size: 0.65rem;
+            font-size: 0.55rem;
             font-weight: 700;
             color: var(--text-dim);
             border-bottom: 1px solid var(--border);
             background: var(--surface2);
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        @media (min-width: 700px) {
+            .day-header {
+                font-size: 0.65rem;
+                padding: 8px 4px;
+            }
         }
 
         .day-slot {
-            height: 48px;
+            height: 38px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             font-family: var(--mono);
-            font-size: 0.9rem;
+            font-size: 0.75rem;
             font-weight: 600;
             color: var(--text-dim);
             transition: background 0.1s;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
         }
 
-        .day-slot:hover {
-            background: var(--surface2);
+        @media (min-width: 700px) {
+            .day-slot {
+                height: 48px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Hover gated derrière @media hover pour éviter sticky hover mobile */
+        @media (hover: hover) and (pointer: fine) {
+            .day-slot:hover {
+                background: var(--surface2);
+            }
+        }
+
+        /* Feedback tactile via :active au lieu de :hover */
+        .day-slot:active {
+            opacity: 0.65;
         }
 
         .day-slot:not(:last-child) {
             border-bottom: 1px solid var(--border);
         }
 
-        /* Split AM/PM */
-
-        /* Glyph States */
         .slot-action {
             color: var(--success);
             background: rgba(16, 185, 129, 0.05);
@@ -673,20 +747,26 @@
             opacity: 0.3;
         }
 
-        /* ─── TOAST ────────────────────────────────────────────────────── */
+        /* ─── TOAST ──────────────────────────────────────────────── */
         #toast {
             position: fixed;
+            /* Centré horizontalement, jamais plus large que l'écran */
             bottom: 24px;
-            right: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: calc(100vw - 32px);
             background: var(--surface2);
             border: 1px solid var(--border);
             color: var(--text);
-            padding: 12px 16px;
+            padding: 12px 20px;
             font-size: 0.85rem;
             z-index: 200;
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.2s;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         #toast.show {
@@ -726,7 +806,7 @@
 
             <div id="priority-view-locked" style="display:none;">
                 <div class="priority-locked">
-                    <div style="flex:1">
+                    <div style="flex:1;min-width:0;">
                         <div class="priority-text" id="locked-priority-text"></div>
                         <div id="system-status"
                             style="margin-top:12px; font-weight:700; font-size:0.75rem; letter-spacing:0.05em;"></div>
@@ -737,7 +817,7 @@
                 <div id="edit-confirm-panel">
                     <div style="font-size:0.75rem; color:var(--danger); margin-bottom:8px;">CONFIRMATION REQUISE: Taper
                         'MODIFIER'</div>
-                    <div style="display:flex; gap:8px;">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
                         <input type="text" id="edit-confirm-input" placeholder="MODIFIER">
                         <button class="edit-btn" onclick="confirmUnlock()"
                             style="border-color:var(--text-dim)">OK</button>
@@ -796,10 +876,10 @@
             <div class="decisions-list" id="decisions-list">
                 <!-- Generated rows -->
             </div>
-            <div class="add-row" style="flex-wrap:wrap;">
+            <div class="add-row">
                 <input type="text" class="input-sm" id="new-decision-text" placeholder="Décision requise..."
                     style="min-width:100px;">
-                <input type="date" class="input-sm" id="new-decision-date" style="width:110px; flex:none;">
+                <input type="date" class="input-sm" id="new-decision-date">
                 <button class="edit-btn" onclick="addDecision()">+</button>
             </div>
         </div>
@@ -846,7 +926,7 @@
             localStorage.setItem(KEY.week, JSON.stringify(state.week));
             localStorage.setItem(KEY.decisions, JSON.stringify(state.decisions));
             renderHeaderMetrics();
-            updateFriction(); // Update visual state (blur)
+            updateFriction();
         }
 
         function toast(msg) {
@@ -860,24 +940,20 @@
             return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
-        /* ─── HEADER & METRICS ─────────────────────────────────────────── */
+        /* ─── HEADER & METRICS ─────────────────────────────────── */
         function renderHeaderMetrics() {
-            // Date
             document.getElementById('header-date').textContent = new Date().toLocaleDateString('fr-FR', {
                 weekday: 'short', day: 'numeric', month: 'short'
             });
 
-            // Aligned
             const aligned = state.projects.filter(p => p.status === 'aligned').length;
             document.getElementById('h-aligned').textContent = `${aligned}/3`;
             document.getElementById('h-aligned').className = 'metric-value' + (aligned >= 3 ? ' highlight' : '');
 
-            // Decisions
             document.getElementById('h-decisions').textContent = state.decisions.length;
             if (state.decisions.length > 0) document.getElementById('h-decisions').classList.add('highlight');
             else document.getElementById('h-decisions').classList.remove('highlight');
 
-            // Ratio
             const blocks = Object.values(state.week);
             const actions = blocks.filter(b => b === 'action').length;
             const plans = blocks.filter(b => b === 'plan').length;
@@ -886,8 +962,6 @@
             const ratioEl = document.getElementById('h-ratio');
             ratioEl.textContent = ratio;
 
-            // Color code ratio
-            ratioEl.style.color = 'var(--text)';
             let status = 'EN ATTENTE';
             let color = 'var(--text-dim)';
 
@@ -915,7 +989,7 @@
             }
         }
 
-        /* ─── FRICTION & PRIORITY ──────────────────────────────────────── */
+        /* ─── FRICTION & PRIORITY ──────────────────────────────── */
         function updateFriction() {
             if (state.priority) {
                 document.body.classList.remove('no-priority');
@@ -934,7 +1008,7 @@
                 textEl.textContent = state.priority;
                 lockedView.style.display = 'block';
                 editView.style.display = 'none';
-                document.getElementById('edit-confirm-panel').style.display = 'none'; // Ensure closed
+                document.getElementById('edit-confirm-panel').style.display = 'none';
             } else {
                 lockedView.style.display = 'none';
                 editView.style.display = 'block';
@@ -962,9 +1036,9 @@
         function confirmUnlock() {
             const val = document.getElementById('edit-confirm-input').value.trim().toUpperCase();
             if (val === 'MODIFIER') {
-                document.getElementById('priority-input').value = state.priority; // Pre-fill
-                state.priority = ''; // Clear strict state (triggers friction)
-                save(); // Will apply friction immediately
+                document.getElementById('priority-input').value = state.priority;
+                state.priority = '';
+                save();
                 renderPriority();
                 toast("Priority Unlocked.");
             } else {
@@ -979,16 +1053,16 @@
             if (!p) return;
 
             list.innerHTML = `
-    <li><strong>Q1.</strong> Ce projet augmente-t-il mes chances d’être recruté Data Engineer dans les 90 jours ?</li>
+    <li><strong>Q1.</strong> Ce projet augmente-t-il mes chances d'être recruté Data Engineer dans les 90 jours ?</li>
     <li><strong>Q2.</strong> Ce projet produit-il une preuve visible pour un recruteur ? (repo, data, exp)</li>
-    <li><strong>Q3.</strong> Si je supprime ce projet aujourd’hui, est-ce que mon objectif principal ralentit ?</li>
+    <li><strong>Q3.</strong> Si je supprime ce projet aujourd'hui, est-ce que mon objectif principal ralentit ?</li>
   `;
             hint.innerHTML = "<span style='color:var(--success)'>3 OUI → ALIGNÉ</span> &nbsp;|&nbsp; <span style='color:var(--warn)'>1–2 OUI → DIFFÉRÉ</span> &nbsp;|&nbsp; <span style='color:var(--danger)'>0 OUI → DISTRACTION</span>";
             hint.style.fontWeight = "600";
             hint.style.marginTop = "10px";
         }
 
-        /* ─── PROJECTS ─────────────────────────────────────────────────── */
+        /* ─── PROJECTS ─────────────────────────────────────────── */
         const MAX_ALIGNED = 3;
 
         function renderProjects() {
@@ -997,7 +1071,6 @@
 
             const alignedCount = state.projects.filter(p => p.status === 'aligned').length;
 
-            // Render Bar
             let bar = '';
             for (let i = 0; i < MAX_ALIGNED; i++) {
                 if (i < alignedCount) bar += '<span class="filled">▮</span>';
@@ -1065,12 +1138,11 @@
             renderProjects();
         }
 
-        /* ─── DECISIONS ────────────────────────────────────────────────── */
+        /* ─── DECISIONS ────────────────────────────────────────── */
         function renderDecisions() {
             const list = document.getElementById('decisions-list');
             list.innerHTML = '';
 
-            // Sort by deadline
             const sorted = [...state.decisions].sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
 
             sorted.forEach(d => {
@@ -1110,7 +1182,7 @@
             renderDecisions();
         }
 
-        /* ─── WEEK GRID ────────────────────────────────────────────────── */
+        /* ─── WEEK GRID ────────────────────────────────────────── */
         const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
         const SLOTS = ['AM', 'PM'];
 
@@ -1138,7 +1210,6 @@
             const grid = document.getElementById('week-grid');
             let html = '';
 
-            // We need column-based layout: 7 columns
             DAYS.forEach((d, idx) => {
                 let col = `<div class="day-col"><div class="day-header">${d}</div>`;
                 SLOTS.forEach(slot => {
@@ -1157,7 +1228,6 @@
             });
             grid.innerHTML = html;
 
-            // Summary & Ratio
             const blocks = Object.values(state.week);
             const actions = blocks.filter(b => b === 'action').length;
             const plans = blocks.filter(b => b === 'plan').length;
@@ -1166,8 +1236,6 @@
             const summaryEl = document.getElementById('week-summary');
             if (summaryEl) summaryEl.textContent = `CETTE SEMAINE : ${actions} ACTION${actions > 1 ? 'S' : ''} / ${plans} PLAN${plans > 1 ? 'S' : ''}`;
 
-            // Ratio Alert (Only once per session)
-            // If > 4 blocks and < 40% action
             if (total >= 4 && (actions / total < 0.4) && !window._alertShown) {
                 toast("Warning: Planification heavy. Execute now.");
                 window._alertShown = true;
@@ -1188,7 +1256,7 @@
             renderWeek();
         }
 
-        /* ─── INIT ─────────────────────────────────────────────────────── */
+        /* ─── INIT ─────────────────────────────────────────────── */
         document.getElementById('new-decision-date').min = new Date().toISOString().split('T')[0];
 
         renderHeaderMetrics();
