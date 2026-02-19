@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clarity OS — Command Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* ─── DESIGN TOKENS ────────────────────────────────────────────── */
+        :root {
+            --bg: #050505;
+            --surface: #0a0a0a;
+            --surface2: #111111;
+            --border: #262626;
+            /* Neutral dark gray */
+            --accent: #6366f1;
+            /* Indigo/Purple (Cold) */
+            --accent-dim: rgba(99, 102, 241, 0.15);
+            --text: #e5e5e5;
+            --text-dim: #737373;
+            --danger: #ef4444;
+            --success: #10b981;
+            /* Still needed for status but muted */
+            --warn: #f59e0b;
+            --radius: 4px;
+            /* Sharp, technical look */
+            --mono: 'Inter', sans-serif;
+            /* Clean sans */
+        }
+
+        /* ─── RESET & BASE ─────────────────────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--mono);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* ─── HEADER (RIBBON) ──────────────────────────────────────────── */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(5, 5, 5, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: var(--text);
+            text-transform: uppercase;
+        }
+
+        .metrics-ribbon {
+            display: flex;
+            gap: 24px;
+            font-size: 0.75rem;
+            font-feature-settings: "tnum";
+            font-variant-numeric: tabular-nums;
+            color: var(--text-dim);
+        }
+
+        .metric-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .metric-label {
+            text-transform: uppercase;
+            font-weight: 600;
+            font-size: 0.65rem;
+            letter-spacing: 0.05em;
+        }
+
+        .metric-value {
+            color: var(--text);
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        .metric-value.highlight {
+            color: var(--accent);
+        }
+
+        .header-date {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ─── LAYOUT GRID (2 COLS) ─────────────────────────────────────── */
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 24px 60px;
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            /* Projects wider than Decisions */
+            gap: 20px;
+        }
+
+        /* Responsive: Stack on mobile */
+        @media (max-width: 800px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ─── MODULE BASE (TERMINAL STYLE) ─────────────────────────────── */
+        .module {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .module-title {
+            font-family: 'Inter', sans-serif;
+            /* Technical look */
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-dim);
+        }
+
+        .module-meta {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+        }
+
+        /* ─── FRICTION STATE (BLUR) ────────────────────────────────────── */
+        body.no-priority .module:not(#mod-priority) {
+            opacity: 0.35;
+            filter: blur(1.5px);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Lock icon overlay for blurred modules */
+        body.no-priority .module:not(#mod-priority)::after {
+            content: "🔒 PRIORITÉ REQUISE";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: var(--text);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            z-index: 10;
+            white-space: nowrap;
+            filter: none !important;
+            /* Prevent text blur */
+        }
+
+        /* ─── MODULE 1: PRIORITÉ (FULL WIDTH) ──────────────────────────── */
+        #mod-priority {
+            grid-column: 1 / -1;
+            border-color: var(--accent);
+            /* Special highlight */
+        }
+
+        /* Locked View */
+        .priority-locked {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.4;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 16px;
+            /* Added internal padding */
+            border: 2px solid var(--accent);
+            /* Hero mode link */
+            background: rgba(99, 102, 241, 0.03);
+            border-radius: var(--radius);
+        }
+
+        .priority-text {
+            flex: 1;
+        }
+
+        .edit-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .edit-btn:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* Edit View */
+        #priority-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        textarea.input {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 1rem;
+            padding: 12px;
+            resize: vertical;
+            min-height: 80px;
+            outline: none;
+        }
+
+        textarea.input:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            align-self: flex-start;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        /* Friction Panel */
+        #edit-confirm-panel {
+            display: none;
+            margin-top: 12px;
+            padding: 12px;
+            background: #1a0505;
+            /* Very subtle red tint */
+            border: 1px solid #3d0f0f;
+        }
+
+        #edit-confirm-input {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            font-family: var(--mono);
+            width: 140px;
+        }
+
+        /* ─── MODULE 2: PROJETS ────────────────────────────────────────── */
+        #mod-projects {
+            grid-column: 1 / 2;
+        }
+
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .project-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+        }
+
+        .project-name {
+            font-size: 0.9rem;
+            flex: 1;
+            margin-right: 12px;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .status-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 4px 8px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .status-badge:hover:not(:disabled) {
+            border-color: var(--text);
+            color: var(--text);
+        }
+
+        .status-badge.active-aligned {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .status-badge.active-deferred {
+            border-color: var(--warn);
+            color: var(--warn);
+        }
+
+        .status-badge.active-distract {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .status-badge:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .del-icon {
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .del-icon:hover {
+            color: var(--danger);
+        }
+
+        /* New Quota Bar */
+        .quota-container {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            border: 1px solid rgba(124, 106, 240, 0.35);
+            /* Tension visuelle */
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        .quota-container.full {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.05);
+            /* Pression rouge */
+        }
+
+        .quota-visual {
+            font-family: 'Inter', monospace;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            color: var(--border);
+        }
+
+        .quota-visual span.filled {
+            color: var(--accent);
+        }
+
+        .quota-visual span.over {
+            color: var(--danger);
+        }
+
+        /* Input row styling */
+        .add-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .input-sm {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            flex: 1;
+            outline: none;
+        }
+
+        .input-sm:focus {
+            border-color: var(--text-dim);
+        }
+
+        /* ─── MODULE 3: DÉCISIONS ──────────────────────────────────────── */
+        #mod-decisions {
+            grid-column: 2 / 3;
+        }
+
+        .decisions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .decision-item {
+            padding: 10px 12px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .decision-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+        }
+
+        .decision-text {
+            font-size: 0.85rem;
+        }
+
+        .decision-deadline {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .dl-ok {
+            color: var(--success);
+        }
+
+        .dl-soon {
+            color: var(--warn);
+        }
+
+        .dl-late {
+            color: var(--danger);
+        }
+
+        /* ─── MODULE 4: SEMAINE (GRID) ─────────────────────────────────── */
+        #mod-week {
+            grid-column: 1 / -1;
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            /* border look */
+            background: var(--border);
+            /* Grid lines color */
+            border: 1px solid var(--border);
+        }
+
+        .day-col {
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .day-header {
+            padding: 8px;
+            text-align: center;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            border-bottom: 1px solid var(--border);
+            background: var(--surface2);
+        }
+
+        .day-slot {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-family: var(--mono);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            transition: background 0.1s;
+        }
+
+        .day-slot:hover {
+            background: var(--surface2);
+        }
+
+        .day-slot:not(:last-child) {
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Split AM/PM */
+
+        /* Glyph States */
+        .slot-action {
+            color: var(--success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .slot-plan {
+            color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .slot-off {
+            color: var(--text-dim);
+            opacity: 0.3;
+        }
+
+        /* ─── TOAST ────────────────────────────────────────────────────── */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 16px;
+            font-size: 0.85rem;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        #toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body class="no-priority"> <!-- Default to friction state until JS loads -->
+
+    <header>
+        <div class="logo">CLARITY OS</div>
+        <div class="metrics-ribbon">
+            <div class="metric-item">
+                <span class="metric-label">Aligned</span>
+                <span class="metric-value" id="h-aligned">0/3</span>
+            </div>
+            <div class="metric-item">
+                <span class="metric-label">Decisions</span>
+                <span class="metric-value" id="h-decisions">0</span>
+            </div>
+            <div class="metric-item">
+                <span class="metric-label">Action %</span>
+                <span class="metric-value highlight" id="h-ratio">--</span>
+            </div>
+        </div>
+        <div class="header-date" id="header-date"></div>
+    </header>
+
+    <main>
+        <!-- MODULE 1: PRIORITÉ -->
+        <div class="module" id="mod-priority">
+            <div class="module-header">
+                <div class="module-title">Priorité Dominante (12 mois)</div>
+                <div class="module-meta">LOCK REQUIS</div>
+            </div>
+
+            <div id="priority-view-locked" style="display:none;">
+                <div class="priority-locked">
+                    <div style="flex:1">
+                        <div class="priority-text" id="locked-priority-text"></div>
+                        <div id="system-status"
+                            style="margin-top:12px; font-weight:700; font-size:0.75rem; letter-spacing:0.05em;"></div>
+                    </div>
+                    <button class="edit-btn" onclick="requestUnlock()">⚠️ Unlock</button>
+                </div>
+                <!-- Confirm Unlock Panel -->
+                <div id="edit-confirm-panel">
+                    <div style="font-size:0.75rem; color:var(--danger); margin-bottom:8px;">CONFIRMATION REQUISE: Taper
+                        'MODIFIER'</div>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="edit-confirm-input" placeholder="MODIFIER">
+                        <button class="edit-btn" onclick="confirmUnlock()"
+                            style="border-color:var(--text-dim)">OK</button>
+                        <button class="edit-btn" onclick="cancelUnlock()"
+                            style="border-color:transparent">Annuler</button>
+                    </div>
+                </div>
+                <!-- Arbitrage Reminder -->
+                <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+                    <div style="font-size:0.7rem; color:var(--text-dim); text-transform:uppercase; margin-bottom:8px;">
+                        Critères d'arbitrage</div>
+                    <ul id="arbitrage-list"
+                        style="font-size:0.8rem; color:var(--text-dim); padding-left:16px; line-height:1.6;"></ul>
+                    <p id="criteria-hint" style="margin-top:6px; font-size:0.7rem; color:var(--text-dim); opacity:0.7">
+                    </p>
+                </div>
+            </div>
+
+            <div id="priority-view-edit">
+                <textarea class="input" id="priority-input"
+                    placeholder="Définis l'unique résultat qui compte..."></textarea>
+                <div style="margin-top:12px;">
+                    <button class="btn-primary" onclick="lockPriority()">Verrouiller</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE 2: PROJETS -->
+        <div class="module" id="mod-projects">
+            <div class="module-header">
+                <div class="module-title">Filtre Projets</div>
+                <div class="module-meta" id="quota-text">QUOTA: 0/3</div>
+            </div>
+
+            <div class="quota-container">
+                <span>Quota Aligné</span>
+                <div class="quota-visual" id="quota-visual">▯▯▯</div>
+            </div>
+
+            <div class="project-list" id="project-list">
+                <!-- Generated rows -->
+            </div>
+            <div class="add-row">
+                <input type="text" class="input-sm" id="new-project-input" placeholder="Nouveau projet..."
+                    onkeydown="if(event.key==='Enter') addProject()">
+                <button class="edit-btn" onclick="addProject()">+</button>
+            </div>
+        </div>
+
+        <!-- MODULE 3: DÉCISIONS -->
+        <div class="module" id="mod-decisions">
+            <div class="module-header">
+                <div class="module-title">Décisions</div>
+                <div class="module-meta">DEADLINES</div>
+            </div>
+            <div class="decisions-list" id="decisions-list">
+                <!-- Generated rows -->
+            </div>
+            <div class="add-row" style="flex-wrap:wrap;">
+                <input type="text" class="input-sm" id="new-decision-text" placeholder="Décision requise..."
+                    style="min-width:100px;">
+                <input type="date" class="input-sm" id="new-decision-date" style="width:110px; flex:none;">
+                <button class="edit-btn" onclick="addDecision()">+</button>
+            </div>
+        </div>
+
+        <!-- MODULE 4: SEMAINE -->
+        <div class="module" id="mod-week">
+            <div class="module-header">
+                <div class="module-title">Exécution Hebdomadaire</div>
+                <div class="module-meta" id="week-stamp">...</div>
+            </div>
+            <div id="week-summary"
+                style="margin-bottom:12px; font-size:0.75rem; font-weight:600; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.05em;">
+            </div>
+            <div class="week-grid" id="week-grid">
+                <!-- Generated grid -->
+            </div>
+        </div>
+
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+        /** CLARITY OS v2 Core Logic **/
+
+        const KEY = {
+            priority: 'cos_priority',
+            projects: 'cos_projects',
+            week: 'cos_week',
+            weekStamp: 'cos_weekStamp',
+            decisions: 'cos_decisions',
+        };
+
+        let state = {
+            priority: localStorage.getItem(KEY.priority) || '',
+            projects: JSON.parse(localStorage.getItem(KEY.projects) || '[]'),
+            week: JSON.parse(localStorage.getItem(KEY.week) || '{}'),
+            decisions: JSON.parse(localStorage.getItem(KEY.decisions) || '[]'),
+        };
+
+        function save() {
+            localStorage.setItem(KEY.priority, state.priority);
+            localStorage.setItem(KEY.projects, JSON.stringify(state.projects));
+            localStorage.setItem(KEY.week, JSON.stringify(state.week));
+            localStorage.setItem(KEY.decisions, JSON.stringify(state.decisions));
+            renderHeaderMetrics();
+            updateFriction(); // Update visual state (blur)
+        }
+
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function escHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        /* ─── HEADER & METRICS ─────────────────────────────────────────── */
+        function renderHeaderMetrics() {
+            // Date
+            document.getElementById('header-date').textContent = new Date().toLocaleDateString('fr-FR', {
+                weekday: 'short', day: 'numeric', month: 'short'
+            });
+
+            // Aligned
+            const aligned = state.projects.filter(p => p.status === 'aligned').length;
+            document.getElementById('h-aligned').textContent = `${aligned}/3`;
+            document.getElementById('h-aligned').className = 'metric-value' + (aligned >= 3 ? ' highlight' : '');
+
+            // Decisions
+            document.getElementById('h-decisions').textContent = state.decisions.length;
+            if (state.decisions.length > 0) document.getElementById('h-decisions').classList.add('highlight');
+            else document.getElementById('h-decisions').classList.remove('highlight');
+
+            // Ratio
+            const blocks = Object.values(state.week);
+            const actions = blocks.filter(b => b === 'action').length;
+            const plans = blocks.filter(b => b === 'plan').length;
+            const total = actions + plans;
+            const ratio = total === 0 ? '--' : Math.round((actions / total) * 100) + '%';
+            const ratioEl = document.getElementById('h-ratio');
+            ratioEl.textContent = ratio;
+
+            // Color code ratio
+            ratioEl.style.color = 'var(--text)';
+            let status = 'EN ATTENTE';
+            let color = 'var(--text-dim)';
+
+            if (total > 0) {
+                const pct = (actions / total) * 100;
+                if (pct < 40) {
+                    ratioEl.style.color = 'var(--danger)';
+                    status = 'HORS TRAJECTOIRE';
+                    color = 'var(--danger)';
+                } else if (pct >= 60) {
+                    ratioEl.style.color = 'var(--success)';
+                    status = 'ALIGNÉ';
+                    color = 'var(--success)';
+                } else {
+                    ratioEl.style.color = 'var(--warn)';
+                    status = 'RISQUE';
+                    color = 'var(--warn)';
+                }
+            }
+
+            const statusEl = document.getElementById('system-status');
+            if (statusEl) {
+                statusEl.textContent = `STATUT SYSTÈME : ${status}`;
+                statusEl.style.color = color;
+            }
+        }
+
+        /* ─── FRICTION & PRIORITY ──────────────────────────────────────── */
+        function updateFriction() {
+            if (state.priority) {
+                document.body.classList.remove('no-priority');
+                renderArbitrage();
+            } else {
+                document.body.classList.add('no-priority');
+            }
+        }
+
+        function renderPriority() {
+            const lockedView = document.getElementById('priority-view-locked');
+            const editView = document.getElementById('priority-view-edit');
+            const textEl = document.getElementById('locked-priority-text');
+
+            if (state.priority) {
+                textEl.textContent = state.priority;
+                lockedView.style.display = 'block';
+                editView.style.display = 'none';
+                document.getElementById('edit-confirm-panel').style.display = 'none'; // Ensure closed
+            } else {
+                lockedView.style.display = 'none';
+                editView.style.display = 'block';
+            }
+        }
+
+        function lockPriority() {
+            const val = document.getElementById('priority-input').value.trim();
+            if (!val) return toast("Priority required.");
+            state.priority = val;
+            save();
+            renderPriority();
+        }
+
+        function requestUnlock() {
+            document.getElementById('edit-confirm-panel').style.display = 'block';
+            document.getElementById('edit-confirm-input').value = '';
+            document.getElementById('edit-confirm-input').focus();
+        }
+
+        function cancelUnlock() {
+            document.getElementById('edit-confirm-panel').style.display = 'none';
+        }
+
+        function confirmUnlock() {
+            const val = document.getElementById('edit-confirm-input').value.trim().toUpperCase();
+            if (val === 'MODIFIER') {
+                document.getElementById('priority-input').value = state.priority; // Pre-fill
+                state.priority = ''; // Clear strict state (triggers friction)
+                save(); // Will apply friction immediately
+                renderPriority();
+                toast("Priority Unlocked.");
+            } else {
+                toast("Confirmation failed.");
+            }
+        }
+
+        function renderArbitrage() {
+            const list = document.getElementById('arbitrage-list');
+            const hint = document.getElementById('criteria-hint');
+            const p = state.priority;
+            if (!p) return;
+
+            list.innerHTML = `
+    <li><strong>Q1.</strong> Ce projet augmente-t-il mes chances d’être recruté Data Engineer dans les 90 jours ?</li>
+    <li><strong>Q2.</strong> Ce projet produit-il une preuve visible pour un recruteur ? (repo, data, exp)</li>
+    <li><strong>Q3.</strong> Si je supprime ce projet aujourd’hui, est-ce que mon objectif principal ralentit ?</li>
+  `;
+            hint.innerHTML = "<span style='color:var(--success)'>3 OUI → ALIGNÉ</span> &nbsp;|&nbsp; <span style='color:var(--warn)'>1–2 OUI → DIFFÉRÉ</span> &nbsp;|&nbsp; <span style='color:var(--danger)'>0 OUI → DISTRACTION</span>";
+            hint.style.fontWeight = "600";
+            hint.style.marginTop = "10px";
+        }
+
+        /* ─── PROJECTS ─────────────────────────────────────────────────── */
+        const MAX_ALIGNED = 3;
+
+        function renderProjects() {
+            const list = document.getElementById('project-list');
+            list.innerHTML = '';
+
+            const alignedCount = state.projects.filter(p => p.status === 'aligned').length;
+
+            // Render Bar
+            let bar = '';
+            for (let i = 0; i < MAX_ALIGNED; i++) {
+                if (i < alignedCount) bar += '<span class="filled">▮</span>';
+                else bar += '▯';
+            }
+            if (alignedCount > MAX_ALIGNED) bar += ' <span class="over">!</span>';
+            document.getElementById('quota-visual').innerHTML = bar;
+            document.getElementById('quota-text').textContent = `ALIGNED: ${alignedCount}/${MAX_ALIGNED}`;
+
+            const qContainer = document.querySelector('.quota-container');
+            if (alignedCount >= MAX_ALIGNED) qContainer.classList.add('full');
+            else qContainer.classList.remove('full');
+
+            state.projects.forEach(p => {
+                const isAligned = p.status === 'aligned';
+                const quotaFull = alignedCount >= MAX_ALIGNED;
+                const disableAlign = !isAligned && quotaFull;
+
+                const div = document.createElement('div');
+                div.className = 'project-row';
+                div.innerHTML = `
+      <span class="project-name">${escHtml(p.name)}</span>
+      <div class="project-actions">
+        <button class="status-badge ${p.status === 'aligned' ? 'active-aligned' : ''}" 
+          onclick="setStatus(${p.id}, 'aligned')" ${disableAlign ? 'disabled' : ''}>ALIGNED</button>
+        <button class="status-badge ${p.status === 'deferred' ? 'active-deferred' : ''}" 
+          onclick="setStatus(${p.id}, 'deferred')">DEFER</button>
+        <button class="status-badge ${p.status === 'distract' ? 'active-distract' : ''}" 
+          onclick="setStatus(${p.id}, 'distract')">KILL</button>
+        <button class="del-icon" onclick="delProject(${p.id})">×</button>
+      </div>
+    `;
+                list.appendChild(div);
+            });
+        }
+
+        function addProject() {
+            if (!state.priority) return toast("Priority Locked. Cannot add items.");
+            const input = document.getElementById('new-project-input');
+            const val = input.value.trim();
+            if (!val) return;
+            state.projects.push({ id: Date.now(), name: val, status: null });
+            input.value = '';
+            save();
+            renderProjects();
+        }
+
+        function setStatus(id, status) {
+            const p = state.projects.find(x => x.id === id);
+            if (!p) return;
+
+            if (status === 'aligned' && p.status !== 'aligned') {
+                const count = state.projects.filter(x => x.status === 'aligned').length;
+                if (count >= MAX_ALIGNED) return toast("Quota Limit Reached.");
+            }
+
+            p.status = p.status === status ? null : status;
+            save();
+            renderProjects();
+        }
+
+        function delProject(id) {
+            state.projects = state.projects.filter(x => x.id !== id);
+            save();
+            renderProjects();
+        }
+
+        /* ─── DECISIONS ────────────────────────────────────────────────── */
+        function renderDecisions() {
+            const list = document.getElementById('decisions-list');
+            list.innerHTML = '';
+
+            // Sort by deadline
+            const sorted = [...state.decisions].sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+
+            sorted.forEach(d => {
+                const days = Math.ceil((new Date(d.deadline) - new Date()) / (1000 * 60 * 60 * 24));
+                let dlClass = 'dl-ok';
+                let dlText = `J-${days}`;
+                if (days <= 0) { dlClass = 'dl-late'; dlText = 'EXPIRED'; }
+                else if (days <= 3) { dlClass = 'dl-soon'; }
+
+                list.innerHTML += `
+      <div class="decision-item">
+        <div class="decision-content">
+          <span class="decision-text">${escHtml(d.text)}</span>
+        </div>
+        <span class="decision-deadline ${dlClass}">${dlText}</span>
+        <button class="del-icon" onclick="delDecision(${d.id})">✓</button>
+      </div>
+    `;
+            });
+        }
+
+        function addDecision() {
+            if (!state.priority) return toast("Priority Locked.");
+            const text = document.getElementById('new-decision-text').value.trim();
+            const date = document.getElementById('new-decision-date').value;
+            if (!text || !date) return toast("Decision + Deadline required.");
+
+            state.decisions.push({ id: Date.now(), text, deadline: date });
+            document.getElementById('new-decision-text').value = '';
+            save();
+            renderDecisions();
+        }
+
+        function delDecision(id) {
+            state.decisions = state.decisions.filter(x => x.id !== id);
+            save();
+            renderDecisions();
+        }
+
+        /* ─── WEEK GRID ────────────────────────────────────────────────── */
+        const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const SLOTS = ['AM', 'PM'];
+
+        function getWeekStamp() {
+            const d = new Date();
+            d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+            return `${d.getUTCFullYear()}-W${weekNo}`;
+        }
+
+        function resetWeekIfNeeded() {
+            const cur = getWeekStamp();
+            const last = localStorage.getItem(KEY.weekStamp);
+            if (last && last !== cur) {
+                state.week = {};
+                save();
+                toast(`New Week ${cur}. Resetting grid.`);
+            }
+            localStorage.setItem(KEY.weekStamp, cur);
+            document.getElementById('week-stamp').textContent = cur;
+        }
+
+        function renderWeek() {
+            const grid = document.getElementById('week-grid');
+            let html = '';
+
+            // We need column-based layout: 7 columns
+            DAYS.forEach((d, idx) => {
+                let col = `<div class="day-col"><div class="day-header">${d}</div>`;
+                SLOTS.forEach(slot => {
+                    const key = `${idx}_${slot}`;
+                    const val = state.week[key];
+                    let glyph = '—';
+                    let cls = '';
+                    if (val === 'action') { glyph = 'A'; cls = 'slot-action'; }
+                    if (val === 'plan') { glyph = 'P'; cls = 'slot-plan'; }
+                    if (val === 'off') { glyph = 'Ø'; cls = 'slot-off'; }
+
+                    col += `<div class="day-slot ${cls}" onclick="cycleSlot('${key}')">${glyph}</div>`;
+                });
+                col += `</div>`;
+                html += col;
+            });
+            grid.innerHTML = html;
+
+            // Summary & Ratio
+            const blocks = Object.values(state.week);
+            const actions = blocks.filter(b => b === 'action').length;
+            const plans = blocks.filter(b => b === 'plan').length;
+            const total = blocks.length;
+
+            const summaryEl = document.getElementById('week-summary');
+            if (summaryEl) summaryEl.textContent = `CETTE SEMAINE : ${actions} ACTION${actions > 1 ? 'S' : ''} / ${plans} PLAN${plans > 1 ? 'S' : ''}`;
+
+            // Ratio Alert (Only once per session)
+            // If > 4 blocks and < 40% action
+            if (total >= 4 && (actions / total < 0.4) && !window._alertShown) {
+                toast("Warning: Planification heavy. Execute now.");
+                window._alertShown = true;
+            }
+        }
+
+        function cycleSlot(key) {
+            if (!state.priority) return toast("Priority Locked.");
+
+            const map = { undefined: 'action', 'action': 'plan', 'plan': 'off', 'off': undefined };
+            const cur = state.week[key];
+            const next = map[cur];
+
+            if (next) state.week[key] = next;
+            else delete state.week[key];
+
+            save();
+            renderWeek();
+        }
+
+        /* ─── INIT ─────────────────────────────────────────────────────── */
+        document.getElementById('new-decision-date').min = new Date().toISOString().split('T')[0];
+
+        renderHeaderMetrics();
+        resetWeekIfNeeded();
+        updateFriction();
+
+        renderPriority();
+        renderProjects();
+        renderDecisions();
+        renderWeek();
+
+    </script>
+</body>
+
+</html>
